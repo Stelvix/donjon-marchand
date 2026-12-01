@@ -2,12 +2,18 @@ package fr.epsi.donjon_marchand.Service;
 
 import fr.epsi.donjon_marchand.Repository.CommandeRepository;
 import fr.epsi.donjon_marchand.dtos.CommandeDtos;
+import fr.epsi.donjon_marchand.dtos.CreationCommandeDto;
+import fr.epsi.donjon_marchand.dtos.LigneCommandeDto;
 import fr.epsi.donjon_marchand.models.Commande;
+import fr.epsi.donjon_marchand.models.LigneCommande;
 import fr.epsi.donjon_marchand.models.StatutCommande;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class CommandeService {
@@ -17,20 +23,46 @@ public class CommandeService {
     public CommandeService(CommandeRepository commandeRepository) {
         this.commandeRepository = commandeRepository;
     }
-
     // creer une commande
-    public CommandeDtos creatCommande(CommandeDtos commandeDtos) {
+    public CommandeDtos creatCommande(CreationCommandeDto commandeDtos) {
         OffsetDateTime DateActuelle = OffsetDateTime.now();
         Commande Newcommande = new Commande();
 
-        // on met une commande crée en attente par défaut
         Newcommande.setStatut(StatutCommande.EN_ATTENTE);
-
+        Newcommande.setPrix(commandeDtos.prix != null ? commandeDtos.prix : BigDecimal.ZERO);
         Newcommande.setDate_creation(DateActuelle);
-        Newcommande.setStatut(CommandeDtos);
-        Newcommande.setLigneCommandes(commandeDtos);
+        Commande savedCommande = commandeRepository.save(Newcommande);
 
-        return "" ;
+        CommandeDtos res = new CommandeDtos();
+        res.id = savedCommande.getId_Commande();
+        res.dateCreation = savedCommande.getDate_creation();
+        res.statut = savedCommande.getStatut();
+        res.prix = savedCommande.getPrix();
+        return res;
     }
 
+    // récupérer une commande par son ID
+    public CommandeDtos getCommandeById(Long id) {
+        Commande commande = commandeRepository.findById(id).orElse(null);
+
+        CommandeDtos res = new CommandeDtos();
+        res.id = commande.getId_Commande();
+        res.dateCreation = commande.getDate_creation();
+        res.statut = commande.getStatut();
+        res.prix = commande.getPrix();
+        return res;
+    }
+
+    // Get all commandes
+    public List<CommandeDtos> getAllCommandes() {
+        List<Commande> commandes = commandeRepository.findAll();
+        return commandes.stream().map(commande -> {
+            CommandeDtos res = new CommandeDtos();
+            res.id = commande.getId_Commande();
+            res.dateCreation = commande.getDate_creation();
+            res.statut = commande.getStatut();
+            res.prix = commande.getPrix();
+            return res;
+        }).collect(Collectors.toList());
+    }
 }
