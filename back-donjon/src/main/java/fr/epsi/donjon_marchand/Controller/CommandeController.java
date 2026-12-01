@@ -36,4 +36,10 @@ public class CommandeController {
     public List<CommandeDtos> getAllCommandes() {
         return commandeService.getAllCommandes();
     }
+
+    // Mise à jour d'une commande
+    @PutMapping("/{id}")
+    public CommandeDtos updateCommande(@PathVariable Long id, @RequestBody CommandeDtos commandeDtos) {
+        return commandeService.updateCommande(id, commandeDtos);
+    }
 }

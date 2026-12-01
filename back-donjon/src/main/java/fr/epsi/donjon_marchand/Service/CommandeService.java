@@ -23,6 +23,7 @@ public class CommandeService {
     public CommandeService(CommandeRepository commandeRepository) {
         this.commandeRepository = commandeRepository;
     }
+
     // creer une commande
     public CommandeDtos creatCommande(CreationCommandeDto commandeDtos) {
         OffsetDateTime DateActuelle = OffsetDateTime.now();
@@ -64,5 +65,22 @@ public class CommandeService {
             res.prix = commande.getPrix();
             return res;
         }).collect(Collectors.toList());
+    }
+
+    // Update une commande
+    public CommandeDtos updateCommande(Long id, CommandeDtos commandeDtos) {
+        Commande commande = commandeRepository.findById(id).orElse(null);
+        if (commande != null) {
+            commande.setStatut(commandeDtos.statut);
+            commande.setPrix(commandeDtos.prix);
+            Commande updatedCommande = commandeRepository.save(commande);
+            CommandeDtos res = new CommandeDtos();
+            res.id = updatedCommande.getId_Commande();
+            res.dateCreation = updatedCommande.getDate_creation();
+            res.statut = updatedCommande.getStatut();
+            res.prix = updatedCommande.getPrix();
+            return res;
+        }
+        return null;
     }
 }
