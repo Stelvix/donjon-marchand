@@ -4,16 +4,6 @@ server:
 spring:
   application:
     name: donjon-marchand
-  # charge les variables du fichier .env (lancer l'app depuis back-donjon/)
-  config:
-    import: optional:file:.env[.properties]
-  datasource:
-    url: jdbc:mariadb://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME}
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
-  jpa:
-    hibernate:
-      ddl-auto: update
   security:
     user:
       name: "Theo-Steeven"
