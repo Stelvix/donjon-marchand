@@ -3,9 +3,12 @@ package fr.epsi.donjon_marchand.Config;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 
 @Configuration
 public class SecurityConfig {
@@ -29,8 +32,12 @@ public class SecurityConfig {
                                 response.setStatus(HttpServletResponse.SC_OK))
                         // Échec : 401
                         .failureHandler((request, response, exception) ->
-                                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED))
-                );
+                                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED)))
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                // 200 au lieu d'une redirection
+                .logout(logout -> logout
+                        .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler()));
         return http.build();
     }
 }
