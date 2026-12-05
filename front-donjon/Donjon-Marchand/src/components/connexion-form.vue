@@ -25,6 +25,7 @@
           />
         </div>
 
+
         <div class="champ">
           <label class="label" for="mot-de-passe">Mot de passe</label>
           <input
