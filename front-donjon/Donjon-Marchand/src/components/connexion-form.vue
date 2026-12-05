@@ -3,7 +3,7 @@ import AppBouton from '@/composable/app-bouton.vue'
 </script>
 
 <template>
-  <!-- Bloc CONNEXION : la page de connexion -->
+  <!--  la page de connexion -->
   <main class="connexion">
     <header class="connexion__hero">
       <h1 class="connexion__title">Bienvenue, aventurier</h1>
@@ -12,7 +12,7 @@ import AppBouton from '@/composable/app-bouton.vue'
       </p>
     </header>
 
-    <!-- "mix" : l'élément est à la fois connexion__card et un bloc panel -->
+    <!--  l'élément est à la fois connexion__card et un bloc panel -->
     <section class="connexion__card panel">
       <h2 class="panel__header">Connexion</h2>
 
