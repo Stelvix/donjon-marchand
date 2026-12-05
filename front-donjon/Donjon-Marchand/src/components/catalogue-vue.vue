@@ -1,53 +1,32 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import type { Objet } from '@/types/objet'
 import CarteCatalogue from '@/composable/carte-catalogue.vue'
+import { apiFetch } from '@/api/client'
 
-// TODO : remplacer par l'appel API quand l'endpoint des objets existera côté back
-const objets = ref<Objet[]>([
-  {
-    id: 1,
-    nom: 'Épée longue',
-    description: 'Lame d’acier forgée à la main, équilibrée pour le combat à une ou deux mains.',
-    quantiteStock: 4,
-    prix: 15,
-  },
-  {
-    id: 2,
-    nom: 'Potion de soins',
-    description: 'Un liquide rouge qui pétille. Referme les plaies en quelques secondes.',
-    quantiteStock: 12,
-    prix: 50,
-  },
-  {
-    id: 3,
-    nom: 'Corde en chanvre',
-    description: 'Quinze mètres de corde solide. L’indispensable de tout aventurier.',
-    quantiteStock: 0,
-    prix: 1,
-  },
-  {
-    id: 4,
-    nom: 'Bouclier de chêne',
-    description: 'Bois cerclé de fer, assez robuste pour encaisser la charge d’un ogre.',
-    quantiteStock: 0,
-    prix: 10,
-  },
-  {
-    id: 5,
-    nom: 'Parchemin de lumière',
-    description: 'Un sort simple qui illumine les couloirs les plus sombres du donjon.',
-    quantiteStock: 3,
-    prix: 25,
-  },
-  {
-    id: 6,
-    nom: 'Lanterne à capote',
-    description: 'Éclaire sur dix mètres. Le volet permet de masquer sa lueur en un geste.',
-    quantiteStock: 7,
-    prix: 5,
-  },
-])
+const router = useRouter()
+
+const objets = ref<Objet[]>([])
+const erreur = ref('')
+
+// Au chargement de la page on récupère les objets
+onMounted(async () => {
+  const reponse = await apiFetch('/api/objets')
+
+  // Si pas connecté, on renvoie vers la page de connexion
+  if (reponse.status === 401) {
+    router.push('/connexion')
+    return
+  }
+
+  if (!reponse.ok) {
+    erreur.value = 'Impossible de charger le catalogue.'
+    return
+  }
+
+  objets.value = await reponse.json()
+})
 
 function ajouterAuPanier(objet: Objet) {
   // TODO : la création d'une ligne de commande
@@ -71,6 +50,11 @@ function ajouterAuPanier(objet: Objet) {
         <h2 class="catalogue__sous-titre">Marchandises</h2>
         <span class="catalogue__compteur">{{ objets.length }} objets</span>
       </div>
+
+      <p v-if="erreur" class="catalogue__message" role="alert">{{ erreur }}</p>
+      <p v-else-if="objets.length === 0" class="catalogue__message">
+        Aucun objet dans l’échoppe pour le moment.
+      </p>
 
       <div class="catalogue__grille">
         <CarteCatalogue
@@ -127,6 +111,11 @@ function ajouterAuPanier(objet: Objet) {
   font-family: var(--font-label);
   font-size: 0.9rem;
   color: var(--text-muted);
+}
+
+/* message si erreur ou catalogue vide */
+.catalogue__message {
+  color: var(--text-soft);
 }
 
 /* Grille de cartes : s'adapte à la largeur de l'écran */
