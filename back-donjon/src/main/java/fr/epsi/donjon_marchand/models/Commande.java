@@ -19,7 +19,7 @@ public class Commande {
     @Column(name = "created_at", nullable = false, updatable = false)
     public OffsetDateTime Date_creation;
 
-    @Enumerated
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private StatutCommande Statut;
 
