@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import type { Objet } from '@/types/objet'
 import AppBouton from '@/composable/app-bouton.vue'
 import CarteCatalogue from '@/composable/carte-catalogue.vue'
+
+const router = useRouter()
 
 // Miroir de CreationObjetDto côté back : un Objet sans id
 type CreationObjet = Omit<Objet, 'id'>
@@ -67,6 +70,9 @@ function reinitialiser(effacerMessage = true) {
         Ajoutez une marchandise à l’échoppe. L’aperçu montre la carte telle qu’elle apparaîtra
         dans le catalogue.
       </p>
+      <AppBouton class="creation-objet__retour" @click="router.push('/catalogue')">
+        Mon catalogue
+      </AppBouton>
     </header>
 
     <div class="creation-objet__contenu">
@@ -177,6 +183,10 @@ function reinitialiser(effacerMessage = true) {
   margin: 1rem 0 0;
   color: var(--text-soft);
   font-size: 1.05rem;
+}
+
+.creation-objet__retour {
+  margin-top: 1.5rem;
 }
 
 /* Formulaire à gauche, aperçu à droite (empilés sur mobile) */

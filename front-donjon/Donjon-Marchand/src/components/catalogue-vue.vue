@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Objet } from '@/types/objet'
 import CarteCatalogue from '@/composable/carte-catalogue.vue'
+import AppBouton from '@/composable/app-bouton.vue'
 import { apiFetch } from '@/api/client'
 
 const router = useRouter()
@@ -48,7 +49,12 @@ function ajouterAuPanier(objet: Objet) {
     <section class="catalogue__section">
       <div class="catalogue__entete">
         <h2 class="catalogue__sous-titre">Marchandises</h2>
-        <span class="catalogue__compteur">{{ objets.length }} objets</span>
+        <div class="catalogue__outils">
+          <span class="catalogue__compteur">{{ objets.length }} objets</span>
+          <AppBouton variante="primary" @click="router.push('/creation-objet')">
+            Créer un objet
+          </AppBouton>
+        </div>
       </div>
 
       <p v-if="erreur" class="catalogue__message" role="alert">{{ erreur }}</p>
@@ -105,6 +111,12 @@ function ajouterAuPanier(objet: Objet) {
 
 .catalogue__sous-titre {
   font-size: 1.75rem;
+}
+
+.catalogue__outils {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
 .catalogue__compteur {
