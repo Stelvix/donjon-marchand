@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import type { Objet } from '@/types/objet'
 import AppBouton from '@/composable/app-bouton.vue'
 import CarteCatalogue from '@/composable/carte-catalogue.vue'
+import { apiFetch, chargerJetonCsrf } from '@/api/client'
 
 const router = useRouter()
 
@@ -19,6 +20,10 @@ const valeursInitiales = (): CreationObjet => ({
 
 const formulaire = reactive<CreationObjet>(valeursInitiales())
 const messageSucces = ref('')
+// message d'erreur renvoyé par l'API (ou erreur réseau)
+const messageErreur = ref('')
+// évite les doubles envois pendant l'appel au back
+const envoiEnCours = ref(false)
 
 // Aperçu en direct : la carte telle qu'elle apparaîtra dans le catalogue
 const apercu = computed<Objet>(() => ({
@@ -45,19 +50,73 @@ const erreurs = computed(() => ({
 
 const formulaireValide = computed(() => Object.values(erreurs.value).every((e) => e === ''))
 
-function creerObjet() {
-  if (!formulaireValide.value) return
+// Lit le message d'erreur renvoyé par l'API ({ message: ... }), sinon un message par défaut
+async function lireMessageErreur(reponse: Response, parDefaut: string): Promise<string> {
+  try {
+    const corps = await reponse.json()
+    return corps?.message || parDefaut
+  } catch {
+    // corps vide ou pas du JSON
+    return parDefaut
+  }
+}
 
-  // TODO : envoyer au back quand l'ObjetController existera (POST /api/objets)
-  console.log('Objet à créer :', { ...formulaire })
+async function creerObjet() {
+  if (!formulaireValide.value || envoiEnCours.value) return
 
-  messageSucces.value = `« ${formulaire.nom.trim()} » a été ajouté à l’échoppe.`
-  reinitialiser(false)
+  messageSucces.value = ''
+  messageErreur.value = ''
+  envoiEnCours.value = true
+
+  try {
+    // on s'assure d'avoir un jeton CSRF à jour avant le POST
+    await chargerJetonCsrf()
+
+    // POST /api/objets : apiFetch ajoute le cookie de session et l'en-tête X-XSRF-TOKEN
+    const reponse = await apiFetch('/api/objets', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nom: formulaire.nom.trim(),
+        description: formulaire.description.trim(),
+        prix: formulaire.prix,
+        quantiteStock: formulaire.quantiteStock,
+      }),
+    })
+
+    if (reponse.ok) {
+      const objetCree: Objet = await reponse.json()
+      messageSucces.value = `« ${objetCree.nom} » a été ajouté à l’échoppe.`
+      reinitialiser(false)
+    } else if (reponse.status === 401) {
+      // session absente ou expirée : on renvoie vers la connexion
+      messageErreur.value = 'Votre session a expiré, veuillez vous reconnecter.'
+      router.push('/connexion')
+    } else if (reponse.status === 403) {
+      messageErreur.value = 'Action refusée : vous n’avez pas les droits pour créer un objet.'
+    } else if (reponse.status === 400) {
+      // requête invalide : on affiche le message renvoyé par l'API
+      messageErreur.value = await lireMessageErreur(reponse, 'Les informations saisies sont invalides.')
+    } else {
+      messageErreur.value = await lireMessageErreur(
+        reponse,
+        'Une erreur est survenue côté serveur, réessayez plus tard.',
+      )
+    }
+  } catch {
+    // fetch échoue seulement si le serveur est injoignable (back arrêté, réseau...)
+    messageErreur.value = 'Impossible de contacter le serveur. Vérifiez que l’API est démarrée.'
+  } finally {
+    envoiEnCours.value = false
+  }
 }
 
 function reinitialiser(effacerMessage = true) {
   Object.assign(formulaire, valeursInitiales())
-  if (effacerMessage) messageSucces.value = ''
+  if (effacerMessage) {
+    messageSucces.value = ''
+    messageErreur.value = ''
+  }
 }
 </script>
 
@@ -83,6 +142,9 @@ function reinitialiser(effacerMessage = true) {
         <form class="creation-objet__form" novalidate @submit.prevent="creerObjet">
           <p v-if="messageSucces" class="creation-objet__succes" role="status">
             {{ messageSucces }}
+          </p>
+          <p v-if="messageErreur" class="creation-objet__erreur" role="alert">
+            {{ messageErreur }}
           </p>
 
           <div class="champ">
@@ -145,8 +207,12 @@ function reinitialiser(effacerMessage = true) {
 
           <div class="creation-objet__actions">
             <AppBouton type="button" @click="reinitialiser()">Réinitialiser</AppBouton>
-            <AppBouton variante="primary" type="submit" :desactive="!formulaireValide">
-              Créer l’objet
+            <AppBouton
+              variante="primary"
+              type="submit"
+              :desactive="!formulaireValide || envoiEnCours"
+            >
+              {{ envoiEnCours ? 'Création…' : 'Créer l’objet' }}
             </AppBouton>
           </div>
         </form>
@@ -252,6 +318,17 @@ function reinitialiser(effacerMessage = true) {
   border-radius: var(--radius);
   background: rgba(63, 107, 58, 0.15);
   color: #b6dba9;
+  font-size: 0.95rem;
+}
+
+/* Message d'erreur renvoyé par l'API */
+.creation-objet__erreur {
+  margin: 0;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #b4452f;
+  border-radius: var(--radius);
+  background: rgba(180, 69, 47, 0.15);
+  color: #e08a76;
   font-size: 0.95rem;
 }
 
