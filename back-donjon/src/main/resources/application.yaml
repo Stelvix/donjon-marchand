@@ -1,8 +1,9 @@
+server:
+  port: 9003
+
 spring:
   application:
     name: donjon-marchand
-  server:
-    port: 9003
   security:
     user:
       name: "Theo-Steeven"
