@@ -17,12 +17,19 @@ public class SecurityConfig {
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .cors(Customizer.withDefaults())
-                // API REST : pas de CSRF (sinon les POST/PUT/DELETE sont refusés)
-                .csrf(csrf -> csrf.disable())
+                // Protection CSRF le front, le jeton est mis dans un cookie
+                .csrf(csrf -> csrf
+                        .spa()
+                        // Pas de CSRF pour la console H2 sinon elle ne marche plus
+                        .ignoringRequestMatchers("/h2-console/**"))
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .authorizeHttpRequests(auth -> auth
                         // Swagger accessible sans login
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                        // Le front doit pouvoir récupérer le jeton avant de se connecter
+                        .requestMatchers("/api/public/**").permitAll()
+                        // Sans ça une erreur CSRF est renvoyée en 401
+                        .requestMatchers("/error").permitAll()
                         // tout le reste demande les credentials
                         .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults())
