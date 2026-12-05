@@ -10,10 +10,12 @@ const router = useRouter()
 
 const objets = ref<Objet[]>([])
 const erreur = ref('')
+const chargement = ref(true)
 
 // Au chargement de la page on récupère les objets
 onMounted(async () => {
   const reponse = await apiFetch('/api/objets')
+  chargement.value = false
 
   // Si pas connecté, on renvoie vers la page de connexion
   if (reponse.status === 401) {
@@ -29,6 +31,12 @@ onMounted(async () => {
   objets.value = await reponse.json()
 })
 
+// Déconnexion : POST /logout (apiFetch ajoute le jeton CSRF) puis retour à la connexion
+async function seDeconnecter() {
+  await apiFetch('/logout', { method: 'POST' })
+  router.push('/connexion')
+}
+
 function ajouterAuPanier(objet: Objet) {
   // TODO : la création d'une ligne de commande
   console.log('Ajouté au panier :', objet.nom)
@@ -38,6 +46,10 @@ function ajouterAuPanier(objet: Objet) {
 <template>
   <!-- la page catalogue -->
   <main class="catalogue">
+    <div class="catalogue__barre">
+      <AppBouton @click="seDeconnecter">Se déconnecter</AppBouton>
+    </div>
+
     <header class="catalogue__hero">
       <h1 class="catalogue__title">L’échoppe du donjon</h1>
       <p class="catalogue__intro">
@@ -57,7 +69,8 @@ function ajouterAuPanier(objet: Objet) {
         </div>
       </div>
 
-      <p v-if="erreur" class="catalogue__message" role="alert">{{ erreur }}</p>
+      <p v-if="chargement" class="catalogue__message">Chargement du catalogue…</p>
+      <p v-else-if="erreur" class="catalogue__message" role="alert">{{ erreur }}</p>
       <p v-else-if="objets.length === 0" class="catalogue__message">
         Aucun objet dans l’échoppe pour le moment.
       </p>
@@ -80,6 +93,13 @@ function ajouterAuPanier(objet: Objet) {
   max-width: 72rem;
   margin: 0 auto;
   padding: 4rem 1.25rem;
+}
+
+/* barre du haut avec le bouton de déconnexion */
+.catalogue__barre {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 2rem;
 }
 
 .catalogue__hero {
