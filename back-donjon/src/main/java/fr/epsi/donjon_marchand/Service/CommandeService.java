@@ -1,5 +1,6 @@
 package fr.epsi.donjon_marchand.Service;
 
+import fr.epsi.donjon_marchand.Exception.CommandeNotFoundException;
 import fr.epsi.donjon_marchand.Repository.CommandeRepository;
 import fr.epsi.donjon_marchand.dtos.CommandeDtos;
 import fr.epsi.donjon_marchand.dtos.CreationCommandeDto;
@@ -18,7 +19,7 @@ import java.util.stream.Collectors;
 @Service
 public class CommandeService {
 
-    private CommandeRepository commandeRepository;
+    private final CommandeRepository commandeRepository;
 
     public CommandeService(CommandeRepository commandeRepository) {
         this.commandeRepository = commandeRepository;
@@ -29,6 +30,7 @@ public class CommandeService {
         OffsetDateTime DateActuelle = OffsetDateTime.now();
         Commande Newcommande = new Commande();
 
+        verifierPrix(commandeDtos.prix);
         Newcommande.setStatut(StatutCommande.EN_ATTENTE);
         Newcommande.setPrix(commandeDtos.prix != null ? commandeDtos.prix : BigDecimal.ZERO);
         Newcommande.setDate_creation(DateActuelle);
@@ -44,7 +46,8 @@ public class CommandeService {
 
     // récupérer une commande par son ID
     public CommandeDtos getCommandeById(Long id) {
-        Commande commande = commandeRepository.findById(id).orElse(null);
+        Commande commande = commandeRepository.findById(id)
+                .orElseThrow(() -> new CommandeNotFoundException(id));
 
         CommandeDtos res = new CommandeDtos();
         res.id = commande.getId_Commande();
@@ -69,18 +72,33 @@ public class CommandeService {
 
     // Update une commande
     public CommandeDtos updateCommande(Long id, CommandeDtos commandeDtos) {
-        Commande commande = commandeRepository.findById(id).orElse(null);
-        if (commande != null) {
-            commande.setStatut(commandeDtos.statut);
-            commande.setPrix(commandeDtos.prix);
-            Commande updatedCommande = commandeRepository.save(commande);
-            CommandeDtos res = new CommandeDtos();
-            res.id = updatedCommande.getId_Commande();
-            res.dateCreation = updatedCommande.getDate_creation();
-            res.statut = updatedCommande.getStatut();
-            res.prix = updatedCommande.getPrix();
-            return res;
+        Commande commande = commandeRepository.findById(id)
+                .orElseThrow(() -> new CommandeNotFoundException(id));
+
+        // statut et prix sont obligatoires en base
+        if (commandeDtos.statut == null) {
+            throw new IllegalArgumentException("Le statut est obligatoire");
         }
-        return null;
+        if (commandeDtos.prix == null) {
+            throw new IllegalArgumentException("Le prix est obligatoire");
+        }
+        verifierPrix(commandeDtos.prix);
+
+        commande.setStatut(commandeDtos.statut);
+        commande.setPrix(commandeDtos.prix);
+        Commande updatedCommande = commandeRepository.save(commande);
+        CommandeDtos res = new CommandeDtos();
+        res.id = updatedCommande.getId_Commande();
+        res.dateCreation = updatedCommande.getDate_creation();
+        res.statut = updatedCommande.getStatut();
+        res.prix = updatedCommande.getPrix();
+        return res;
+    }
+
+    // un prix ne peut pas être négatif
+    private void verifierPrix(BigDecimal prix) {
+        if (prix != null && prix.signum() < 0) {
+            throw new IllegalArgumentException("Le prix ne peut pas être négatif");
+        }
     }
 }

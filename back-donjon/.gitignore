@@ -34,4 +34,4 @@ build/
 
 ### Variable d'environnement ###
 
-/back-donjon/.env
+.env
