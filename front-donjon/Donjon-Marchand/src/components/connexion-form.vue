@@ -1,5 +1,32 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import AppBouton from '@/composable/app-bouton.vue'
+import { apiFetch, chargerJetonCsrf } from '@/api/client'
+
+const router = useRouter()
+
+const pseudo = ref('')
+const motDePasse = ref('')
+const erreur = ref('')
+
+async function seConnecter() {
+  erreur.value = ''
+
+  // recuperation du jeton
+  await chargerJetonCsrf()
+
+  const reponse = await apiFetch('/login', {
+    method: 'POST',
+    body: new URLSearchParams({ username: pseudo.value, password: motDePasse.value }),
+  })
+
+  if (reponse.ok) {
+    router.push('/catalogue')
+  } else {
+    erreur.value = 'Pseudo ou mot de passe incorrect.'
+  }
+}
 </script>
 
 <template>
@@ -16,11 +43,12 @@ import AppBouton from '@/composable/app-bouton.vue'
     <section class="connexion__card panel">
       <h2 class="panel__header">Connexion</h2>
 
-      <form class="connexion__form panel__body" action="" method="post">
+      <form class="connexion__form panel__body" @submit.prevent="seConnecter">
         <div class="field">
           <label class="field__label" for="pseudo">Pseudo</label>
           <input
             id="pseudo"
+            v-model="pseudo"
             class="field__input"
             type="text"
             placeholder="Entrez votre pseudo"
@@ -33,6 +61,7 @@ import AppBouton from '@/composable/app-bouton.vue'
           <label class="field__label" for="mot-de-passe">Mot de passe</label>
           <input
             id="mot-de-passe"
+            v-model="motDePasse"
             class="field__input"
             type="password"
             placeholder="Entrez votre mot de passe"
@@ -40,6 +69,8 @@ import AppBouton from '@/composable/app-bouton.vue'
             required
           />
         </div>
+
+        <p v-if="erreur" class="connexion__erreur" role="alert">{{ erreur }}</p>
 
         <AppBouton class="connexion__submit" variante="primary" bloc type="submit">
           Se connecter
@@ -93,6 +124,13 @@ import AppBouton from '@/composable/app-bouton.vue'
 
 .connexion__submit {
   margin-top: 0.25rem;
+}
+
+/* message affiché si la connexion échoue */
+.connexion__erreur {
+  margin: 0;
+  color: var(--copper);
+  font-size: 0.95rem;
 }
 
 /* un champ de formulaire (libellé + saisie) */
