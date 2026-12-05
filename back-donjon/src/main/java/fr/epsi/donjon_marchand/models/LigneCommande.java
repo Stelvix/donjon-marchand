@@ -2,6 +2,8 @@ package fr.epsi.donjon_marchand.models;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "LigneCommande")
 public class LigneCommande {
@@ -18,6 +20,19 @@ public class LigneCommande {
 
     @Column(name = "quantite")
     public int quantite;
+
+    // prix de l'objet copié au moment de la commande : il ne bouge plus
+    // même si le marchand change ensuite le prix de l'objet au catalogue
+    @Column(name = "prix_unitaire", nullable = false)
+    private BigDecimal prixUnitaire;
+
+    public BigDecimal getPrixUnitaire() {
+        return prixUnitaire;
+    }
+
+    public void setPrixUnitaire(BigDecimal prixUnitaire) {
+        this.prixUnitaire = prixUnitaire;
+    }
 
     public Long getId() {
         return id;
