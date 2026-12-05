@@ -1,0 +1,212 @@
+/* ==========================================================
+   Thème global — Donjon Marchand
+   Sombre : fond anthracite, accents cuivre / rouille,
+   panneaux à bandeau orange brûlé, titres serif.
+   ========================================================== */
+
+:root {
+  /* Fonds */
+  --bg: #111317;
+  --bg-elevated: #181b20;
+  --bg-panel: #1c1f25;
+  --bg-panel-2: #22262d;
+  --bg-input: #15171b;
+  --bg-row: rgba(255, 255, 255, 0.03);
+
+  /* Accents */
+  --copper: #f2a283;        /* titres, liens */
+  --copper-dim: #c98166;
+  --rust: #9a3412;          /* boutons */
+  --rust-hover: #b23d15;
+  --banner: #a8401a;        /* bandeaux de panneau */
+  --banner-dark: #7c2d12;
+
+  /* Texte */
+  --text: #e4e1dc;
+  --text-soft: #b9b3aa;
+  --text-muted: #7d786f;
+
+  /* Bordures */
+  --border: #2a2e35;
+  --border-strong: #383d46;
+
+  /* Typo */
+  --font-title: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+  --font-body: 'Alegreya', Georgia, 'Times New Roman', serif;
+  --font-label: 'Alegreya Sans SC', 'Alegreya', sans-serif;
+
+  --radius: 6px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(168, 64, 26, 0.12), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-title);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0;
+}
+
+h1 {
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+h2,
+h3 {
+  color: var(--copper);
+}
+
+a {
+  color: var(--copper);
+  text-decoration: none;
+}
+
+a:hover {
+  color: #ffc0a6;
+  text-decoration: underline;
+}
+
+/* ---------- Composants réutilisables ---------- */
+
+/* Petit libellé en capitales */
+.label {
+  display: block;
+  font-family: var(--font-label);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-soft);
+}
+
+/* Panneau : carte sombre en léger dégradé */
+.panel {
+  background: linear-gradient(180deg, var(--bg-panel-2), var(--bg-panel));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* Bandeau orange brûlé en tête de panneau */
+.panel-header {
+  margin: 0;
+  padding: 0.85rem 1.5rem;
+  background: linear-gradient(180deg, var(--banner), var(--banner-dark));
+  border-bottom: 1px solid rgba(0, 0, 0, 0.4);
+  color: #fdf1ea;
+  font-family: var(--font-title);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.panel-body {
+  padding: 1.75rem 1.5rem;
+}
+
+/* Rangée d'information (style fiche) */
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.8rem;
+  background: var(--bg-row);
+  border-radius: 3px;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+
+/* Champ de saisie */
+.input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--copper-dim);
+  box-shadow: 0 0 0 3px rgba(242, 162, 131, 0.15);
+}
+
+/* Bouton principal rouille */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--rust);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: #fde8dd;
+  font-family: var(--font-label);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.05s;
+}
+
+.btn-primary:hover {
+  background: var(--rust-hover);
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 2px;
+}
+
+/* Étiquette encadrée (catégorie) */
+.tag {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--copper-dim);
+  border-radius: 4px;
+  background: rgba(17, 19, 23, 0.7);
+  color: var(--copper);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
