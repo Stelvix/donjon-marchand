@@ -1,0 +1,88 @@
+
+:root {
+  /* Fonds */
+  --bg: #111317;
+  --bg-elevated: #181b20;
+  --bg-panel: #1c1f25;
+  --bg-panel-2: #22262d;
+  --bg-input: #15171b;
+  --bg-row: rgba(255, 255, 255, 0.03);
+
+  /* Accents */
+  --copper: #f2a283;        /* titres, liens */
+  --copper-dim: #c98166;
+  --rust: #9a3412;          /* boutons */
+  --rust-hover: #b23d15;
+  --banner: #a8401a;        /* bandeaux de panneau */
+  --banner-dark: #7c2d12;
+
+  /* Texte */
+  --text: #e4e1dc;
+  --text-soft: #b9b3aa;
+  --text-muted: #7d786f;
+
+  /* Bordures */
+  --border: #2a2e35;
+  --border-strong: #383d46;
+
+  /* Typo */
+  --font-title: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+  --font-body: 'Alegreya', Georgia, 'Times New Roman', serif;
+  --font-label: 'Alegreya Sans SC', 'Alegreya', sans-serif;
+
+  --radius: 6px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(168, 64, 26, 0.12), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-title);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0;
+}
+
+h1 {
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+h2,
+h3 {
+  color: var(--copper);
+}
+
+a {
+  color: var(--copper);
+  text-decoration: none;
+}
+
+a:hover {
+  color: #ffc0a6;
+  text-decoration: underline;
+}
