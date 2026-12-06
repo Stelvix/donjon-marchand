@@ -1,14 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Objet } from '@/types/objet'
-import AppBouton from '@/composable/app-bouton.vue'
 
 const props = defineProps<{
   objet: Objet
-}>()
-
-const emit = defineEmits<{
-  ajouter: [objet: Objet]
 }>()
 
 const enStock = computed(() => props.objet.quantiteStock > 0)
@@ -42,9 +37,6 @@ const initiale = computed(() => props.objet.nom.charAt(0).toUpperCase())
 
     <footer class="carte-catalogue__pied">
       <span class="carte-catalogue__prix">{{ prixFormate }} <small>drachmes</small></span>
-      <AppBouton variante="primary" :desactive="!enStock" @click="emit('ajouter', objet)">
-        Ajouter
-      </AppBouton>
     </footer>
   </article>
 </template>
@@ -139,7 +131,7 @@ const initiale = computed(() => props.objet.nom.charAt(0).toUpperCase())
   line-height: 1.5;
 }
 
-/* Pied : prix + bouton */
+/* Pied : prix */
 .carte-catalogue__pied {
   display: flex;
   align-items: center;
