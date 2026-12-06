@@ -4,10 +4,6 @@ server:
 spring:
   application:
     name: donjon-marchand
-  security:
-    user:
-      name: "Theo-Steeven"
-      password: "theo-steeven"
 
 # Pour que Swagger envoie le jeton CSRF tout seul
 springdoc:
