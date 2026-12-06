@@ -11,6 +11,7 @@ const router = useRouter()
 const objets = ref<Objet[]>([])
 const erreur = ref('')
 const chargement = ref(true)
+const pseudo = sessionStorage.getItem('pseudo')
 
 // Au chargement de la page on récupère les objets
 onMounted(async () => {
@@ -34,6 +35,7 @@ onMounted(async () => {
 // Déconnexion : POST /logout (apiFetch ajoute le jeton CSRF) puis retour à la connexion
 async function seDeconnecter() {
   await apiFetch('/logout', { method: 'POST' })
+  sessionStorage.removeItem('pseudo')
   router.push('/connexion')
 }
 
@@ -47,6 +49,9 @@ function ajouterAuPanier(objet: Objet) {
   <!-- la page catalogue -->
   <main class="catalogue">
     <div class="catalogue__barre">
+      <span v-if="pseudo" class="catalogue__utilisateur">
+        Connecté en tant que <strong>{{ pseudo }}</strong>
+      </span>
       <AppBouton @click="seDeconnecter">Se déconnecter</AppBouton>
     </div>
 
@@ -99,7 +104,14 @@ function ajouterAuPanier(objet: Objet) {
 .catalogue__barre {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
   margin-bottom: 2rem;
+}
+
+.catalogue__utilisateur {
+  color: var(--text-soft);
+  font-size: 0.95rem;
 }
 
 .catalogue__hero {

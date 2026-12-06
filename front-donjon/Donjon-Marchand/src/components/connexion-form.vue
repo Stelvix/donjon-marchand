@@ -13,7 +13,12 @@ const erreur = ref('')
 async function seConnecter() {
   erreur.value = ''
 
-  // recuperation du jeton
+  // ferme la session précédente : un échec de connexion ne doit pas laisser l'ancien utilisateur connecté
+  await chargerJetonCsrf()
+  await apiFetch('/logout', { method: 'POST' })
+  sessionStorage.removeItem('pseudo')
+
+  // le jeton CSRF change après la déconnexion
   await chargerJetonCsrf()
 
   const reponse = await apiFetch('/login', {
@@ -22,6 +27,7 @@ async function seConnecter() {
   })
 
   if (reponse.ok) {
+    sessionStorage.setItem('pseudo', pseudo.value)
     router.push('/catalogue')
   } else {
     erreur.value = 'Pseudo ou mot de passe incorrect.'
