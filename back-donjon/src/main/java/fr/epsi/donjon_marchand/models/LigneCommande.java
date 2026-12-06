@@ -21,8 +21,7 @@ public class LigneCommande {
     @Column(name = "quantite")
     public int quantite;
 
-    // prix de l'objet copié au moment de la commande : il ne bouge plus
-    // même si le marchand change ensuite le prix de l'objet au catalogue
+    // prix figé à la commande : ne suit pas les changements de prix du catalogue
     @Column(name = "prix_unitaire", nullable = false)
     private BigDecimal prixUnitaire;
 

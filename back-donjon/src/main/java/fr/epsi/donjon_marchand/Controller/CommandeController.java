@@ -31,8 +31,6 @@ public class CommandeController {
         this.commandeService = commandeService;
     }
 
-    // créer une commande
-    // @Valid : vérifie les contraintes du DTO avant d'appeler le service
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CommandeDtos createCommande(@Valid @RequestBody CreationCommandeDto commandeDtos) {
@@ -51,8 +49,6 @@ public class CommandeController {
         return commandeService.getAllCommandes();
     }
 
-    // changer le statut d'une commande
-    // on ne modifie qu'une partie de la commande, son statut
     @PatchMapping("/{id}/statut")
     public CommandeDtos modifierStatut(@PathVariable Long id, @Valid @RequestBody ModificationStatutDto dto) {
         return commandeService.modifierStatut(id, dto.statut());
@@ -65,14 +61,12 @@ public class CommandeController {
         return new ErreurDto(404, "Not Found", e.getMessage());
     }
 
-    // objet de la commande inexistant -> 404
     @ExceptionHandler(ObjetNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErreurDto objetIntrouvable(ObjetNotFoundException e) {
         return new ErreurDto(404, "Not Found", e.getMessage());
     }
 
-    // contraintes @Valid non respectées -> 400, avec la liste des champs en erreur
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErreurDto validationEchouee(MethodArgumentNotValidException e) {

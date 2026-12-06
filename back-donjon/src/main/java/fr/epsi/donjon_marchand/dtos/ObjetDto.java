@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 
-// les contraintes sont vérifiées par @Valid dans ObjetController, avant d'appeler le service
 public record ObjetDto(
         Long id,
 
