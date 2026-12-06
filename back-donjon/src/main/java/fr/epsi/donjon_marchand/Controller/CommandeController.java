@@ -20,8 +20,6 @@ public class CommandeController {
         this.commandeService = commandeService;
     }
 
-    // créer une commande
-    // @Valid : vérifie les contraintes du DTO avant d'appeler le service
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CommandeDtos createCommande(@Valid @RequestBody CreationCommandeDto commandeDtos) {
@@ -40,8 +38,6 @@ public class CommandeController {
         return commandeService.getAllCommandes();
     }
 
-    // changer le statut d'une commande
-    // on ne modifie qu'une partie de la commande, son statut
     @PatchMapping("/{id}/statut")
     public CommandeDtos modifierStatut(@PathVariable Long id, @Valid @RequestBody ModificationStatutDto dto) {
         return commandeService.modifierStatut(id, dto.statut());

@@ -61,7 +61,12 @@ function ajouterAuPanier(objet: Objet) {
     <section class="catalogue__section">
       <div class="catalogue__entete">
         <h2 class="catalogue__sous-titre">Marchandises</h2>
-        <span class="catalogue__compteur">{{ objets.length }} objets</span>
+        <div class="catalogue__outils">
+          <span class="catalogue__compteur">{{ objets.length }} objets</span>
+          <AppBouton variante="primary" @click="router.push('/creation-objet')">
+            Créer un objet
+          </AppBouton>
+        </div>
       </div>
 
       <p v-if="chargement" class="catalogue__message">Chargement du catalogue…</p>
@@ -126,6 +131,12 @@ function ajouterAuPanier(objet: Objet) {
 
 .catalogue__sous-titre {
   font-size: 1.75rem;
+}
+
+.catalogue__outils {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
 .catalogue__compteur {
