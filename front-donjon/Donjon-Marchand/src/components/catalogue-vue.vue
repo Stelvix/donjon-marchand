@@ -38,11 +38,6 @@ async function seDeconnecter() {
   sessionStorage.removeItem('pseudo')
   router.push('/connexion')
 }
-
-function ajouterAuPanier(objet: Objet) {
-  // TODO : la création d'une ligne de commande
-  console.log('Ajouté au panier :', objet.nom)
-}
 </script>
 
 <template>
@@ -81,12 +76,7 @@ function ajouterAuPanier(objet: Objet) {
       </p>
 
       <div class="catalogue__grille">
-        <CarteCatalogue
-          v-for="objet in objets"
-          :key="objet.id"
-          :objet="objet"
-          @ajouter="ajouterAuPanier"
-        />
+        <CarteCatalogue v-for="objet in objets" :key="objet.id" :objet="objet" />
       </div>
     </section>
   </main>
