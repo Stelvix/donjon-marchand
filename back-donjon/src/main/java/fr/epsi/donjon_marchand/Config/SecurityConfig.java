@@ -6,12 +6,37 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 
 @Configuration
 public class SecurityConfig {
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    // mots de passe stockés hachés en BCrypt, jamais en clair dans le dépôt
+    @Bean
+    public UserDetailsService userDetailsService() {
+        UserDetails marchand = User.withUsername("dragan")
+                .password("$2a$10$rqh26C/2ixo5wwLja2ANoeHZ.Jfu8v1My4j/ml5fM68ij2NvXYH06")
+                .roles("MARCHAND")
+                .build();
+        UserDetails aventurier = User.withUsername("aventurier")
+                .password("$2a$10$ubGxp9JCEnV4vuc3hIERiON9gn/r/DiJs0qkCuPVXP2ETX8dDVhxO")
+                .roles("AVENTURIER")
+                .build();
+        return new InMemoryUserDetailsManager(marchand, aventurier);
+    }
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -30,6 +55,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/public/**").permitAll()
                         // Sans ça une erreur CSRF est renvoyée en 401
                         .requestMatchers("/error").permitAll()
+                        .requestMatchers("/api/**").hasRole("MARCHAND")
                         // tout le reste demande les credentials
                         .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults())
