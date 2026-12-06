@@ -164,6 +164,7 @@ class CommandeServiceTest {
         assertThrows(CommandeNotFoundException.class, () -> commandeService.getCommandeById(99L));
     }
 
+
     @Test
     void modifierLeStatutDUneCommandeInexistanteEchoue() {
         when(commandeRepository.findById(99L)).thenReturn(Optional.empty());
