@@ -3,6 +3,7 @@ package fr.epsi.donjon_marchand.Exception;
 import fr.epsi.donjon_marchand.dtos.ErreurDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -77,6 +78,13 @@ public class GestionnaireErreurs {
     @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
     public ErreurDto methodeNonAutorisee(HttpRequestMethodNotSupportedException e) {
         return new ErreurDto(405, "Method Not Allowed", "Méthode " + e.getMethod() + " non autorisée");
+    }
+
+    // On ne doit pas supprimer un objet déjà commander
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErreurDto conflitBase(DataIntegrityViolationException e) {
+        return new ErreurDto(409, "Conflict", "Action impossible : cet élément est utilisé ailleurs (ex : objet présent dans une commande)");
     }
 
     // toute autre erreur -> 500, sans détails techniques
