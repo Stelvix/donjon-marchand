@@ -25,17 +25,14 @@ Les commit suivent la convention (feat, fix, test etc).
 | Tâche | Ticket | PR |
 |---|---|---|
 | Entité Commande, DTO, repository et service | #2 | #16 |
-| API Commande : création avec les lignes de commande, prix figé,
-consultation et changement de statut | #4 | #10, #25 |
-| Validation des champs à la création d'un objet | #6 | #25 |
-| Nettoyage du code de Commande et Objet | #4, #6 | #26 |
-| Front : création d'objet branchée sur l'API, avec gestion des erreurs | #5, #14 | #27 |
-| Authentification de Dragan en mémoire avec le rôle MARCHAND,
-mots de passe en BCrypt | #29 | #30 |
-| Sécurité : seul le marchand peut créer un objet | #29 | #31 |
-| Retrait de MariaDB et du panier non utilisés | #5 | #32 |
+| API Commande : création, consultation, statut | #4 | #10, #25 |
+| Validation des objets | #6 | #25 |
+| Nettoyage du code Commande et Objet | #4, #6 | #26 |
+| Front : création d'objet | #5, #14 | #27 |
+| Connexion de Dragan, rôle MARCHAND, BCrypt | #29 | #30 |
+| Seul le marchand peut créer un objet | #29 | #31 |
+| Retrait de MariaDB et du panier | #5 | #32 |
 | Tests unitaires Mockito sur `CommandeService` | #7 | #34 |
-
 
 
 
