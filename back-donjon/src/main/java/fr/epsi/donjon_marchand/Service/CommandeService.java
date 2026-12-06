@@ -29,8 +29,6 @@ public class CommandeService {
         this.objetRepository = objetRepository;
     }
 
-    // créer une commande avec ses lignes
-    // @Transactional : si un objet est introuvable, rien n'est enregistré
     @Transactional
     public CommandeDtos creatCommande(CreationCommandeDto dto) {
         Commande commande = new Commande();
@@ -50,23 +48,19 @@ public class CommandeService {
             ligne.setCommande(commande);
             ligne.setObjet(objet);
             ligne.setQuantite(ligneDto.quantite());
-            // on fige le prix actuel de l'objet dans la ligne
             ligne.setPrixUnitaire(objet.getPrix());
             lignes.add(ligne);
 
-            // total = somme des prix unitaires x quantités
             total = total.add(objet.getPrix().multiply(BigDecimal.valueOf(ligneDto.quantite())));
         }
 
         commande.setLigneCommandes(lignes);
         commande.setPrix(total);
 
-        // cascade ALL sur ligneCommandes : les lignes sont enregistrées avec la commande
         Commande savedCommande = commandeRepository.save(commande);
         return versDto(savedCommande);
     }
 
-    // récupérer une commande par son ID
     @Transactional(readOnly = true)
     public CommandeDtos getCommandeById(Long id) {
         Commande commande = commandeRepository.findById(id)
@@ -74,7 +68,6 @@ public class CommandeService {
         return versDto(commande);
     }
 
-    // récupérer toutes les commandes
     @Transactional(readOnly = true)
     public List<CommandeDtos> getAllCommandes() {
         return commandeRepository.findAll().stream()
@@ -82,8 +75,6 @@ public class CommandeService {
                 .toList();
     }
 
-    // changer le statut d'une commande (EN_ATTENTE -> VALIDEE -> ...)
-    // seul le statut bouge : le prix et les lignes, figés à la création, restent intouchables
     @Transactional
     public CommandeDtos modifierStatut(Long id, StatutCommande nouveauStatut) {
         Commande commande = commandeRepository.findById(id)
@@ -95,7 +86,6 @@ public class CommandeService {
         return versDto(updatedCommande);
     }
 
-    // entité -> DTO, lignes comprises (une seule conversion pour toutes les méthodes)
     private CommandeDtos versDto(Commande commande) {
         CommandeDtos res = new CommandeDtos();
         res.id = commande.getId_Commande();
